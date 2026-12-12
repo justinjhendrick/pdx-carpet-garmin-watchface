@@ -3,12 +3,6 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-const color_carpet_teal =   0xFF00EEBB;
-const color_carpet_blue =   0xFF000055;
-const color_carpet_red =    0xFFFF0000;
-const color_carpet_pink =   0xFFFF55AA;
-const color_carpet_purple = 0xFFAA00FF;
-
 const block_size = 10;
 const blocks_per_cross = 11; // needs to be odd
 
@@ -41,6 +35,28 @@ class GRect {
 
 class pdx_carpetView extends WatchUi.WatchFace {
 
+    function dark_mode(now as ClockTime) as Boolean {
+        return (now.hour <  6)
+            || (now.hour == 6  && now.min <  30)
+            || (now.hour == 20 && now.min >= 30)
+            || (now.hour >  20);
+    }
+    function color_carpet_teal(dm as Boolean) as Numeric {
+        return dm ? 0xFF005441 : 0xFF00EEBB;
+    }
+    function color_carpet_blue(dm as Boolean) as Numeric {
+        return dm ? 0xFF000033 : 0xFF000055;
+    }
+    function color_carpet_red(dm as Boolean) as Numeric {
+        return dm ? 0xFF880000 : 0xFFFF0000;
+    }
+    function color_carpet_pink(dm as Boolean) as Numeric {
+        return dm ? 0xFF880033 : 0xFFFF55AA;
+    }
+    function color_carpet_purple(dm as Boolean) as Numeric {
+        return dm ? 0xFF440099 : 0xFFAA00FF;
+    }
+
     function grect_inset(bbox as GRect, border as Numeric) as GRect {
         return new GRect(
             bbox.origin.x + border,
@@ -62,7 +78,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
         );
     }
 
-    function one_pdx(dc as Dc, bbox as GRect) as Void {
+    function one_pdx(dc as Dc, bbox as GRect, dm as Boolean) as Void {
         var b = block_size;
         var g = 2;
         var s = b - 2 * g;
@@ -76,7 +92,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                 s,
                 s
             ),
-            color_carpet_blue
+            color_carpet_blue(dm)
         );
         // left bar
         self.fill_rect(
@@ -88,7 +104,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                 3 * b + s + g,
                 s
             ),
-            color_carpet_blue
+            color_carpet_blue(dm)
         );
         // right bar
         self.fill_rect(
@@ -100,7 +116,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                 2 * b + s,
                 s
             ),
-            color_carpet_blue
+            color_carpet_blue(dm)
         );
         // down bar
         self.fill_rect(
@@ -112,7 +128,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                 s,
                 4 * b + s
             ),
-            color_carpet_blue
+            color_carpet_blue(dm)
         );
         // center
         self.fill_rect(
@@ -124,7 +140,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                 s,
                 s
             ),
-            color_carpet_blue
+            color_carpet_blue(dm)
         );
         // red above center
         self.fill_rect(
@@ -136,7 +152,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                 s,
                 s
             ),
-            color_carpet_red
+            color_carpet_red(dm)
         );
         // downright dotted blue
         for (var i = 0; i < 2; i++) {
@@ -150,7 +166,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                     s,
                     s
                 ),
-                color_carpet_blue
+                color_carpet_blue(dm)
             );
         }
         // downleft dotted blue
@@ -166,7 +182,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                     s,
                     s
                 ),
-                color_carpet_blue
+                color_carpet_blue(dm)
             );
         }
         // right purple dotted
@@ -180,7 +196,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                     s,
                     s
                 ),
-                color_carpet_purple
+                color_carpet_purple(dm)
             );
         }
         // up pink dotted
@@ -194,7 +210,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
                     s,
                     s
                 ),
-                color_carpet_pink
+                color_carpet_pink(dm)
             );
         }
         // down red dotted
@@ -208,13 +224,13 @@ class pdx_carpetView extends WatchUi.WatchFace {
                     s,
                     s
                 ),
-                color_carpet_red
+                color_carpet_red(dm)
             );
         }
     }
 
-    function many_pdx(dc as Dc, bbox as GRect) as Void {
-        dc.setFill(color_carpet_teal);
+    function many_pdx(dc as Dc, bbox as GRect, dm as Boolean) as Void {
+        dc.setFill(color_carpet_teal(dm));
         dc.clear();
         var border = 4;
         var cross_size = border + block_size * blocks_per_cross + border;
@@ -232,7 +248,8 @@ class pdx_carpetView extends WatchUi.WatchFace {
                             cross_size
                         ),
                         border
-                    )
+                    ),
+                    dm
                 );
                 j++;
             }
@@ -240,17 +257,28 @@ class pdx_carpetView extends WatchUi.WatchFace {
         }
     }
 
-    function draw_digits(dc as Dc, vals as String, bbox as GRect, gap as Numeric, font as Graphics.FontType) {
+    function draw_digits(dc as Dc, vals as String, bbox as GRect, gap as Numeric, font as Graphics.FontType, dm as Boolean) {
         var y = bbox.origin.y;
         var h = bbox.size.h;
         var len = vals.length();
         var char_width = (bbox.size.w - (len + 1) * gap) / len;
         for (var i = 0; i < len; i++) {
             var x = gap + bbox.origin.x + (char_width + gap) * i;
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            System.println("" + x + ", " + y + ", " + char_width + ", " + h);
+
+            // background
+            if (dm) {
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            } else {
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+            }
             dc.fillRoundedRectangle(x, y, char_width, h, 20);
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+
+            // foreground
+            if (dm) {
+                dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            } else {
+                dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+            }
             dc.drawText(
                 x + char_width / 2,
                 y + h / 2 + 2,
@@ -262,10 +290,11 @@ class pdx_carpetView extends WatchUi.WatchFace {
     }
 
     function onUpdate(dc as Dc) as Void {
-        var bounds = new GRect(0, 0, dc.getWidth(), dc.getHeight());
-        self.many_pdx(dc, bounds);
-        var font = Graphics.FONT_SYSTEM_NUMBER_THAI_HOT;
         var now = System.getClockTime();
+        var dm = self.dark_mode(now);
+        var bounds = new GRect(0, 0, dc.getWidth(), dc.getHeight());
+        self.many_pdx(dc, bounds, dm);
+        var font = Graphics.FONT_SYSTEM_NUMBER_THAI_HOT;
         var inset = grect_inset(bounds, 5);
         var sz = new GSize(inset.size.w / 2, Graphics.getFontHeight(font) * 13 / 16);
         var vertical_space = inset.size.h - sz.h;
@@ -279,7 +308,8 @@ class pdx_carpetView extends WatchUi.WatchFace {
                 sz.h
             ),
             10,
-            font
+            font,
+            dm
         );
         self.draw_digits(
             dc,
@@ -291,26 +321,18 @@ class pdx_carpetView extends WatchUi.WatchFace {
                 sz.h
             ),
             10,
-            font
+            font,
+            dm
         );
     }
 
     function initialize() {
         WatchFace.initialize();
     }
-
-    // Load your resources here
     function onLayout(dc as Dc) as Void {
         setLayout(Rez.Layouts.WatchFace(dc));
     }
-
-    // Called when this View is brought to the foreground. Restore
-    // the state of this View and prepare it to be shown. This includes
-    // loading resources into memory.
     function onShow() as Void {}
-    // Called when this View is removed from the screen. Save the
-    // state of this View here. This includes freeing resources from
-    // memory.
     function onHide() as Void {}
     function onExitSleep() as Void {}
     function onEnterSleep() as Void {}
