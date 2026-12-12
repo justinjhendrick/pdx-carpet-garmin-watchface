@@ -3,15 +3,13 @@ import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
 
-const color_carpet_teal =   0xFF00FFAA;
+const color_carpet_teal =   0xFF00EEBB;
 const color_carpet_blue =   0xFF000055;
 const color_carpet_red =    0xFFFF0000;
 const color_carpet_pink =   0xFFFF55AA;
 const color_carpet_purple = 0xFFAA00FF;
-const color_text_bg =       0xFFFFFFFF;
-const color_text_fg =       0xFF000000;
 
-const block_size = 6;
+const block_size = 10;
 const blocks_per_cross = 11; // needs to be odd
 
 class GSize {
@@ -66,7 +64,7 @@ class pdx_carpetView extends WatchUi.WatchFace {
 
     function one_pdx(dc as Dc, bbox as GRect) as Void {
         var b = block_size;
-        var g = 1;
+        var g = 2;
         var s = b - 2 * g;
         // far left dot
         self.fill_rect(
